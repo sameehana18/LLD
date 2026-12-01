@@ -120,15 +120,15 @@ public class Main {
         // create an order manager.
         OrderManager orderManager = new OrderManager();
 
-        Order sameeOrder = orderManager.createOrder(samee, sameeCart.getCartList());
-        Order johnOrder = orderManager.createOrder(john, johnCart.getCartList());
-        System.out.println();
+        DiscountStrategy flat = new FlatDiscount(50);
+        DiscountStrategy pd = new PercentageDiscount(20);
 
-        // 3. Place orders with discounts
-        System.out.println(sameeOrder.placeOrder(sameeCart, DiscountType.PERCENTAGE));
+        // 3. Place an order with a percentage discount
+        Order sameeOrder = orderManager.createOrder(samee, sameeCart, pd);
 
         // 4. Place another order with a flat discount
-        System.out.println(johnOrder.placeOrder(johnCart, DiscountType.FLAT));
+        Order johnOrder = orderManager.createOrder(john, johnCart, flat);
+        System.out.println();
 
         // 5. Advance orders through statuses
         System.out.println(sameeOrder.updateStatus(OrderStatus.PREPARING));
@@ -138,7 +138,7 @@ public class Main {
         System.out.println();
 
         System.out.println(johnOrder.updateStatus(OrderStatus.PREPARING));
-        System.out.println(johnOrder.updateStatus(OrderStatus.OUT_FOR_DELIVERY));
+        // System.out.println(johnOrder.updateStatus(OrderStatus.OUT_FOR_DELIVERY));
 
         // 6. Try invalid transitions (e.g., cancel a delivered order)
         System.out.println(orderManager.cancelOrder(sameeOrder.getOrderId()));

@@ -12,7 +12,7 @@ public class MenuItem {
 
     private MenuItemCategory category;
 
-    public MenuItem() { }
+    private boolean isVegetarian;
 
     public MenuItem(
         String id,

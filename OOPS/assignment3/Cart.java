@@ -8,9 +8,6 @@ import java.util.Map;
 
 public class Cart {
 
-    private static final int FIXED = 50;
-    private static final int PERCENTAGE = 20;
-    
     private Restaurant restaurant;
 
     private Map<String, CartItem> cart;
@@ -45,10 +42,6 @@ public class Cart {
     public String removeItem(String itemId){
         CartItem ci = this.getCartItemById(itemId);
 
-        if(!restaurant.isMenuItemPresent(itemId)){
-            return ci.getMenuItem().getMenuItemName() + " is not present in the menu";
-        }
-
         if(ci == null){
             return "Item was not found in the cart";
         }
@@ -60,12 +53,8 @@ public class Cart {
     public String updateQuantity(String itemId, int newQty){
         CartItem ci = this.getCartItemById(itemId);
 
-        if(!restaurant.isMenuItemPresent(itemId)){
-            return ci.getMenuItem().getMenuItemName() + " is not present in the menu";
-        }
-
         if(ci == null){
-            return "Item was not found";
+            return "Item was not found in the cart";
         }
 
         if(newQty < 0){
@@ -88,21 +77,8 @@ public class Cart {
         cart.clear();
     }
 
-    public int applyDiscount(int totalAmount, DiscountType type){
-
-        int finalAmount = totalAmount;
-        switch (type) {
-            case DiscountType.FLAT:
-                finalAmount -= FIXED; 
-                break;
-            case DiscountType.PERCENTAGE:
-                finalAmount = finalAmount * (1 - (PERCENTAGE/100));
-                break;
-            default:
-                break;
-        }
-
-        return finalAmount;
+    public double applyDiscount(DiscountStrategy strategy){
+        return strategy.applyDiscount(this.getTotal());
     }
 
     public Map<String, CartItem> getCart(){

@@ -20,9 +20,12 @@ public class OrderManager {
     // getOrdersByStatus(OrderStatus)
     // cancelOrder(String orderId)
 
-    public Order createOrder(Customer customer, List<CartItem> cart){
+    public Order createOrder(Customer customer, Cart cart, DiscountStrategy strategy){
         String id = UUID.randomUUID().toString();
-        Order order = new Order(id, customer, cart);
+        double finalAmount = cart.applyDiscount(strategy);
+
+
+        Order order = new Order(id, customer, cart.getCartList(), finalAmount);
 
         System.out.println("Successfully created order with id " + order.getOrderId());
         orders.put(id, order);
@@ -52,14 +55,6 @@ public class OrderManager {
             return "Order with id " + orderId + " could not be found";
         }
 
-        if(o.getOrderStatus().equals(OrderStatus.DELIVERED)){
-            return "Order cannot be cancelled";
-        }
-
-        o.updateStatus(OrderStatus.CANCELLED);
-
-        // should we be removing the order from the map since it is cancelled?
-
-        return "Successfully cancelled order";
+        return o.updateStatus(OrderStatus.CANCELLED);
     }
 }

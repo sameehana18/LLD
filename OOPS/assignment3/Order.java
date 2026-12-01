@@ -11,24 +11,26 @@ public class Order {
 
     private List<CartItem> cart;
 
-    private int totalAmount;
+    private double totalAmount;
 
     private OrderStatus status;
 
     public Order(){
         this.cart = new ArrayList<>();
-        this.status = OrderStatus.DEFAULT;
+        this.status = OrderStatus.PLACED;
     }
 
     public Order(
         String orderId,
         Customer customer,
-        List<CartItem> cart
+        List<CartItem> cart,
+        double totalAmount
     ){
         this();
         this.orderId = orderId;
         this.customer = customer;
         this.cart = cart;
+        this.totalAmount = totalAmount;
     }
 
     public String getOrderId(){
@@ -48,33 +50,37 @@ public class Order {
     // getOrderSummary()
     // Business rule: Once DELIVERED or CANCELLED, status cannot change.
 
-    public String placeOrder(Cart cart, DiscountType type){
-        this.totalAmount = cart.applyDiscount(cart.getTotal(), type);
-
-        updateStatus(OrderStatus.PLACED);
-
-        return "Order for " + this.customer.getName()
-             + " has been placed. OrderId: " + this.orderId;
-    }
-
-    public String updateStatus(OrderStatus status){
+    public String updateStatus(OrderStatus nextStatus){
         
-        if(this.status.equals(OrderStatus.CANCELLED)
-             || this.status.equals(OrderStatus.DELIVERED)){
-            return "Status cannot be updated";
+        if(!this.status.canTransitionTo(nextStatus)){
+            return "Invalid status transition from " + this.status + " to " + nextStatus;
         }
         
-        this.status = status;
+        this.status = nextStatus;
         return "Status of order " + this.orderId + " has been updated to " + this.status;
     }
 
     public String getOrderSummary(){
-       String response = " --------- Order Summary --------- \n"
-       + "Order Id : " + this.orderId + "\n"
-       + "Customer Name : " + this.customer.getName() + "\n"
-       + "Total Amount : " + this.totalAmount + "\n"
-       + "Status : " + this.status + "\n";
+       StringBuilder sb = new StringBuilder();
 
-       return response;
+        sb.append(" --------- Order Summary --------- \n");
+        sb.append("Order Id : ").append(this.orderId).append("\n");
+        sb.append("Customer Name : ").append(this.customer.getName()).append("\n");
+        sb.append("Items :\n");
+
+        for(CartItem ci : this.cart){
+            sb.append("  - ")
+            .append(ci.getMenuItem().getMenuItemName())
+            .append(" x ")
+            .append(ci.getQuantity())
+            .append(" = ")
+            .append(ci.getSubtotal())
+            .append("\n");
+        }
+
+        sb.append("Total Amount : ").append(this.totalAmount).append("\n");
+        sb.append("Status : ").append(this.status).append("\n");
+
+        return sb.toString();
     }
 }

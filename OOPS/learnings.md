@@ -19,3 +19,11 @@ try to see how they can interconnect and do something before implementing someth
 - Not every field needs a setter. Ask: "should this change after construction?" If no → final, no setter.
 - Always call super(...) from subclass constructors — the parent owns its fields.
 - Override toString() when you want objects to be printable.
+
+### Assignment 3 (Online Food Ordering System)
+- **Strategy Pattern over switch/enum:** When behavior varies (like discount calculations), define an interface and pass concrete implementations instead of hardcoding a `switch` on an enum. Adding a new variant should mean adding a new class, not editing existing logic.
+- **Beware integer division:** In Java, `int / int` truncates (`20 / 100 == 0`). Use `double` (`100.0`) or `BigDecimal` for percentages and money calculations.
+- **Null-check before dereferencing:** Always check `if (obj == null)` *before* calling any method on `obj`, or you will hit a `NullPointerException`.
+- **Enforce full state transitions, not just terminal states:** Use a transition map (e.g., `Map<OrderStatus, Set<OrderStatus>>`) inside the status enum so orders cannot skip steps or move backwards.
+- **Unmodifiable list ≠ immutable elements:** `Collections.unmodifiableList(...)` only prevents adding/removing from the list; if the elements inside (like `CartItem`) are mutable, snapshot/copy them when handing them to an `Order` so later cart edits don't mutate placed orders.
+- **Verify program output, not just compilation:** Always manually check printed numbers and states (e.g., confirming a 20% discount on 830 actually prints 664.0).
