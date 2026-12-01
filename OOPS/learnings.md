@@ -20,10 +20,10 @@ try to see how they can interconnect and do something before implementing someth
 - Always call super(...) from subclass constructors — the parent owns its fields.
 - Override toString() when you want objects to be printable.
 
-### Assignment 3 (Online Food Ordering System)
-- **Strategy Pattern over switch/enum:** When behavior varies (like discount calculations), define an interface and pass concrete implementations instead of hardcoding a `switch` on an enum. Adding a new variant should mean adding a new class, not editing existing logic.
-- **Beware integer division:** In Java, `int / int` truncates (`20 / 100 == 0`). Use `double` (`100.0`) or `BigDecimal` for percentages and money calculations.
-- **Null-check before dereferencing:** Always check `if (obj == null)` *before* calling any method on `obj`, or you will hit a `NullPointerException`.
-- **Enforce full state transitions, not just terminal states:** Use a transition map (e.g., `Map<OrderStatus, Set<OrderStatus>>`) inside the status enum so orders cannot skip steps or move backwards.
-- **Unmodifiable list ≠ immutable elements:** `Collections.unmodifiableList(...)` only prevents adding/removing from the list; if the elements inside (like `CartItem`) are mutable, snapshot/copy them when handing them to an `Order` so later cart edits don't mutate placed orders.
-- **Verify program output, not just compilation:** Always manually check printed numbers and states (e.g., confirming a 20% discount on 830 actually prints 664.0).
+- When a behavior or algorithm can have multiple variants, prefer an interface + separate implementations (Strategy pattern) over a `switch`/`if-else` on an enum — adding a new variant should mean adding a new class, not modifying existing code.
+- Beware integer division in Java (`int / int` truncates decimals, e.g., `20 / 100 == 0`). Use `double` or `BigDecimal` for percentages, ratios, and monetary calculations.
+- Always check for `null` *before* calling any method or accessing fields on an object to avoid `NullPointerException`.
+- For state machines, validate allowed transitions explicitly (e.g., via a `Map<State, Set<State>>` on the enum) rather than only blocking terminal states — this prevents invalid jumps and backwards transitions.
+- `Collections.unmodifiableList(...)` only protects the list structure, not the mutable objects inside it. Snapshot/copy mutable elements when transferring state from a temporary container (like a draft or cart) into a permanent record.
+- Don't just verify that code compiles and runs — inspect the actual output values against expected math and business rules.
+- Avoid creating half-initialized objects (e.g., via empty no-arg constructors or `DEFAULT` placeholder states) — construct objects only when they have valid data and a real initial state.
