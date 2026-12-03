@@ -18,19 +18,15 @@ class FeePolicyTest {
 
     @Test
     void constructorRejectsNullClock() {
-        var ex = assertThrows(NullPointerException.class, () -> new FeePolicy(null));
-        assertEquals("clock must not be null", ex.getMessage());
+        assertThrows(NullPointerException.class, () -> new FeePolicy(null));
     }
 
     @Test
     void calculateFeeRejectsNullOrZeroAmount() {
         FeePolicy policy = new FeePolicy(WEEKDAY_CLOCK);
 
-        var nullEx = assertThrows(NullPointerException.class, () -> policy.calculateFee(null));
-        assertEquals("withdrawAmount must not be null", nullEx.getMessage());
-
-        var zeroEx = assertThrows(IllegalArgumentException.class, () -> policy.calculateFee(Money.zero(USD)));
-        assertEquals("withdrawAmount must be > 0", zeroEx.getMessage());
+        assertThrows(NullPointerException.class, () -> policy.calculateFee(null));
+        assertThrows(IllegalArgumentException.class, () -> policy.calculateFee(Money.zero(USD)));
     }
 
     @Test

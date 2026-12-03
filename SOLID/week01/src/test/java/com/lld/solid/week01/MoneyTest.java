@@ -34,23 +34,15 @@ public class MoneyTest {
 
     @Test
     void rejectsNegativeAmount() {
-        var ex = assertThrows(IllegalArgumentException.class, () -> inr("-0.01"));
-        assertEquals("amount must be >= 0", ex.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> inr("-0.01"));
     }
 
     @Test
     void rejectsNullArguments() {
-        var nullAmount = assertThrows(NullPointerException.class, () -> new Money(null, INR));
-        assertEquals("amount must not be null", nullAmount.getMessage());
-
-        var nullCurrency = assertThrows(NullPointerException.class, () -> new Money(BigDecimal.ONE, null));
-        assertEquals("currency must not be null", nullCurrency.getMessage());
-
-        var nullOfAmount = assertThrows(NullPointerException.class, () -> Money.of(null, "INR"));
-        assertEquals("amount must not be null", nullOfAmount.getMessage());
-
-        var nullOfCurrency = assertThrows(NullPointerException.class, () -> Money.of("10.00", null));
-        assertEquals("currencyCode must not be null", nullOfCurrency.getMessage());
+        assertThrows(NullPointerException.class, () -> new Money(null, INR));
+        assertThrows(NullPointerException.class, () -> new Money(BigDecimal.ONE, null));
+        assertThrows(NullPointerException.class, () -> Money.of(null, "INR"));
+        assertThrows(NullPointerException.class, () -> Money.of("10.00", null));
     }
 
     // --- scale and rounding ---
@@ -95,9 +87,8 @@ public class MoneyTest {
 
     @Test
     void subtractRejectsOverdraft() {
-        var ex = assertThrows(IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> inr("10.00").subtract(inr("10.01")));
-        assertEquals("cannot subtract 10.01 from 10.00", ex.getMessage());
     }
 
     // --- percentage ---
@@ -110,11 +101,8 @@ public class MoneyTest {
 
     @Test
     void percentageRejectsNullOrNegative() {
-        var nullEx = assertThrows(NullPointerException.class, () -> inr("10.00").percentage(null));
-        assertEquals("percentage must not be null", nullEx.getMessage());
-
-        var negEx = assertThrows(IllegalArgumentException.class, () -> inr("10.00").percentage(new BigDecimal("-1")));
-        assertEquals("percentage must be >= 0", negEx.getMessage());
+        assertThrows(NullPointerException.class, () -> inr("10.00").percentage(null));
+        assertThrows(IllegalArgumentException.class, () -> inr("10.00").percentage(new BigDecimal("-1")));
     }
 
     // --- comparisons ---
@@ -138,13 +126,8 @@ public class MoneyTest {
         Money rupees = inr("10.00");
         Money dollars = Money.of("10.00", "USD");
 
-        var addEx = assertThrows(IllegalArgumentException.class, () -> rupees.add(dollars));
-        assertEquals("currency mismatch: INR vs USD", addEx.getMessage());
-
-        var subEx = assertThrows(IllegalArgumentException.class, () -> rupees.subtract(dollars));
-        assertEquals("currency mismatch: INR vs USD", subEx.getMessage());
-
-        var cmpEx = assertThrows(IllegalArgumentException.class, () -> rupees.isGreaterThan(dollars));
-        assertEquals("currency mismatch: INR vs USD", cmpEx.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> rupees.add(dollars));
+        assertThrows(IllegalArgumentException.class, () -> rupees.subtract(dollars));
+        assertThrows(IllegalArgumentException.class, () -> rupees.isGreaterThan(dollars));
     }
 }

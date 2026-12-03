@@ -51,3 +51,27 @@ To complete the **Tradeoffs & Extensibility** evaluation (`ROADMAP.md`), apply t
 - [ ] Implement the **Change Request** and write at least **3 JUnit tests for it yourself** (within daily limit across multiple withdrawals, rejecting over-limit without mutating balance/history, resetting on the next calendar day via `Clock`).
 - [ ] Record in this file (or `learnings.md`) which classes changed and why.
 - [ ] Add Week 1 generalizable takeaways to `learnings.md` (and trace 1 production flow at work).
+
+
+---
+
+## 4. Re-Review After Cleanup Fixes (Pass 2)
+
+> **Test Run Verification:** `mvn test -pl SOLID/week01` → **34 tests run, 0 failures, 0 errors** (`TransactionTest`: 2, `MoneyTest`: 16, `FeePolicyTest`: 4, `WalletTest`: 12).
+
+### Updated Rubric Score (Still Pending Change-Request Test)
+
+| Area | Score | Max | Delta & Notes |
+|---|---:|---:|---|
+| **Scoping, Assumptions & Invariants** | **2.0** | 2.0 | `—` Unchanged. |
+| **Domain Model & Ownership** | **3.0** | 3.0 | `+0.4` All immutable fields in `Wallet` and `FeePolicy` are now `private final`; redundant `requireSameCurrency(this)` removed from `Money.isZero()`. |
+| **Contracts, Validation & Failure Handling** | **2.0** | 2.0 | `+0.4` `Transaction` compact constructor now validates all fields non-null and `transactionId` non-blank. Zero half-initialized objects remain. |
+| **Automated Tests (JUnit 5)** | **1.8** | 2.0 | `+0.2` `SetupSmokeTest` deleted, `TransactionTest` added (2 tests), and `WalletTest` assertions decoupled from exact exception wording. Remaining `0.2` reserved for self-written Change-Request tests. |
+| **Tradeoffs & Extensibility** | **0.4** | 1.0 | `—` Change-Request Test (daily withdrawal limit) not yet implemented. |
+| **Total** | **9.2** | **10.0** | **Strong Pass (`>= 7.5 / 10`)** — complete the Change-Request Test in Section 3 to unlock the final `0.8` points. |
+
+### Verification of Requested Fixes
+- `Transaction.java`: Compact constructor added (`Objects.requireNonNull` on all 6 fields + `isBlank()` guard).
+- `Wallet.java` & `FeePolicy.java`: All non-mutable fields marked `private final`.
+- `Money.java`: `isZero()` cleaned up.
+- `TransactionTest.java`: Added; `SetupSmokeTest.java`: Removed; `WalletTest.java`: Decoupled from exact exception message strings.

@@ -11,17 +11,17 @@ import java.util.UUID;
 
 public class Wallet {
     
-    private String walletId;
+    private final String walletId;
 
-    private Currency currency;
+    private final Currency currency;
 
     private Money balance;
 
-    private List<Transaction> transactions; 
+    private final List<Transaction> transactions; 
 
-    private FeePolicy feePolicy;
+    private final FeePolicy feePolicy;
 
-    private Clock clock;
+    private final Clock clock;
 
     public Wallet(
         String id,

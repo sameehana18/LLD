@@ -122,14 +122,9 @@ class WalletTest {
     void findTransactionByIdRejectsNullOrBlank() {
         Wallet wallet = newWeekdayWallet("w-1");
 
-        var nullEx = assertThrows(NullPointerException.class, () -> wallet.findTransactionById(null));
-        assertEquals("transactionId must not be null", nullEx.getMessage());
-
-        var emptyEx = assertThrows(IllegalArgumentException.class, () -> wallet.findTransactionById(""));
-        assertEquals("transactionId must not be blank", emptyEx.getMessage());
-
-        var blankEx = assertThrows(IllegalArgumentException.class, () -> wallet.findTransactionById("   "));
-        assertEquals("transactionId must not be blank", blankEx.getMessage());
+        assertThrows(NullPointerException.class, () -> wallet.findTransactionById(null));
+        assertThrows(IllegalArgumentException.class, () -> wallet.findTransactionById(""));
+        assertThrows(IllegalArgumentException.class, () -> wallet.findTransactionById("   "));
     }
 
     @Test
@@ -151,18 +146,12 @@ class WalletTest {
     void constructorRejectsInvalidArguments() {
         FeePolicy policy = new FeePolicy(WEEKDAY_CLOCK);
 
-        assertEquals("walletId must not be null",
-                assertThrows(NullPointerException.class, () -> new Wallet(null, USD, policy, WEEKDAY_CLOCK)).getMessage());
-        assertEquals("walletId must not be blank",
-                assertThrows(IllegalArgumentException.class, () -> new Wallet("", USD, policy, WEEKDAY_CLOCK)).getMessage());
-        assertEquals("walletId must not be blank",
-                assertThrows(IllegalArgumentException.class, () -> new Wallet("   ", USD, policy, WEEKDAY_CLOCK)).getMessage());
-        assertEquals("currency must not be null",
-                assertThrows(NullPointerException.class, () -> new Wallet("w-1", null, policy, WEEKDAY_CLOCK)).getMessage());
-        assertEquals("feePolicy must not be null",
-                assertThrows(NullPointerException.class, () -> new Wallet("w-1", USD, null, WEEKDAY_CLOCK)).getMessage());
-        assertEquals("clock must not be null",
-                assertThrows(NullPointerException.class, () -> new Wallet("w-1", USD, policy, null)).getMessage());
+        assertThrows(NullPointerException.class, () -> new Wallet(null, USD, policy, WEEKDAY_CLOCK));
+        assertThrows(IllegalArgumentException.class, () -> new Wallet("", USD, policy, WEEKDAY_CLOCK));
+        assertThrows(IllegalArgumentException.class, () -> new Wallet("   ", USD, policy, WEEKDAY_CLOCK));
+        assertThrows(NullPointerException.class, () -> new Wallet("w-1", null, policy, WEEKDAY_CLOCK));
+        assertThrows(NullPointerException.class, () -> new Wallet("w-1", USD, null, WEEKDAY_CLOCK));
+        assertThrows(NullPointerException.class, () -> new Wallet("w-1", USD, policy, null));
     }
 
     @Test
@@ -170,15 +159,12 @@ class WalletTest {
         Wallet wallet = newWeekdayWallet("w-1");
         wallet.deposit(Money.of("10.00", "USD"));
 
-        assertEquals("amount must not be null",
-                assertThrows(NullPointerException.class, () -> wallet.deposit(null)).getMessage());
-        assertEquals("amount must be > 0",
-                assertThrows(IllegalArgumentException.class, () -> wallet.deposit(Money.zero(USD))).getMessage());
-
-        assertEquals("amount must not be null",
-                assertThrows(NullPointerException.class, () -> wallet.withdraw(null)).getMessage());
-        assertEquals("amount must be > 0",
-                assertThrows(IllegalArgumentException.class, () -> wallet.withdraw(Money.zero(USD))).getMessage());
+        assertThrows(NullPointerException.class, () -> wallet.deposit(null));
+        assertThrows(IllegalArgumentException.class, () -> wallet.deposit(Money.zero(USD)));
+        assertThrows(NullPointerException.class, () -> wallet.withdraw(null));
+        assertThrows(IllegalArgumentException.class, () -> wallet.withdraw(Money.zero(USD)));
+        assertEquals(Money.of("10.00", "USD"), wallet.getBalance());
+        assertEquals(1, wallet.getTransactions().size());
     }
 
     // --- Invariant & Defensive Guards (DESIGN.md #10 - #12) ---
@@ -188,10 +174,8 @@ class WalletTest {
         Wallet wallet = newWeekdayWallet("w-1");
         wallet.deposit(Money.of("10.00", "USD"));
 
-        assertEquals("currency mismatch: USD vs INR",
-                assertThrows(IllegalArgumentException.class, () -> wallet.deposit(Money.of("5.00", "INR"))).getMessage());
-        assertEquals("currency mismatch: USD vs INR",
-                assertThrows(IllegalArgumentException.class, () -> wallet.withdraw(Money.of("5.00", "INR"))).getMessage());
+        assertThrows(IllegalArgumentException.class, () -> wallet.deposit(Money.of("5.00", "INR")));
+        assertThrows(IllegalArgumentException.class, () -> wallet.withdraw(Money.of("5.00", "INR")));
         assertEquals(Money.of("10.00", "USD"), wallet.getBalance());
         assertEquals(1, wallet.getTransactions().size());
     }
@@ -201,9 +185,7 @@ class WalletTest {
         Wallet weekdayWallet = newWeekdayWallet("w-weekday");
         weekdayWallet.deposit(Money.of("10.00", "USD"));
 
-        var weekdayEx = assertThrows(IllegalStateException.class,
-                () -> weekdayWallet.withdraw(Money.of("10.01", "USD")));
-        assertEquals("cannot subtract 10.01 from 10.00", weekdayEx.getMessage());
+        assertThrows(IllegalStateException.class, () -> weekdayWallet.withdraw(Money.of("10.01", "USD")));
         assertEquals(Money.of("10.00", "USD"), weekdayWallet.getBalance());
         assertEquals(1, weekdayWallet.getTransactions().size());
 
@@ -211,9 +193,7 @@ class WalletTest {
         Wallet weekendWallet = newWeekendWallet("w-weekend");
         weekendWallet.deposit(Money.of("10.45", "USD"));
 
-        var weekendEx = assertThrows(IllegalStateException.class,
-                () -> weekendWallet.withdraw(Money.of("10.25", "USD")));
-        assertEquals("cannot subtract 10.46 from 10.45", weekendEx.getMessage());
+        assertThrows(IllegalStateException.class, () -> weekendWallet.withdraw(Money.of("10.25", "USD")));
         assertEquals(Money.of("10.45", "USD"), weekendWallet.getBalance());
         assertEquals(1, weekendWallet.getTransactions().size());
     }

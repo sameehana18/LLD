@@ -59,7 +59,6 @@ public record Money(BigDecimal amount, Currency currency){
     }
 
     public boolean isZero(){
-        requireSameCurrency(this);
         return amount.compareTo(BigDecimal.ZERO) == 0;
     }
 

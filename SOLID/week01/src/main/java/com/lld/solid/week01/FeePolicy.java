@@ -8,7 +8,7 @@ import java.util.Objects;
 
 public class FeePolicy {
 
-    private Clock clock;
+    private final Clock clock;
 
     private static final BigDecimal WEEKEND_FEE_PERCENT = new BigDecimal("2");
 
